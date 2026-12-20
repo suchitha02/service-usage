@@ -93,5 +93,20 @@ data/                    the provided dataset
 
 ## How this was built
 
-<!-- TODO: write this yourself, in your own words. What did the AI tool generate, what did you review,
-     and what did you correct or push back on? Reviewers read this. -->
+I designed and directed this project, and used Codex for most of the code and Claude for the dashboard layout to write the code. I set the plan, made the decisions on how to handle the data and calculate the metrics, reviewed every step against the raw data, and sent back what was wrong. The AI wrote code quickly; deciding what was correct was my job.
+
+Data decisions I made. The `Payments-API` row on Oct 19 has 588k requests, 46 ms p95 and $147. That looks nothing like payments-api (about 95k, 180 ms, $97) and matches web-gateway, which has no row that day. Lower-casing the name made it collide with the real payments-api row. I decided to keep the correctly spelled row and drop and report the other one, because relabelling it as web-gateway would be a guess. I applied the same rule (never change data silently, always report it) to the duplicate on Oct 12, the two null p95 values, the negative cost on Oct 9 and the out-of-order ledger row. All of them appear in the Data quality panel.
+
+Metric choices. I chose total errors ÷ total requests over an average of daily rates, so busy days weigh correctly. p95 can't be rebuilt from daily summaries, so I used a request-weighted average and labelled it as an approximation on the page. Cost per 1k counts only rows with a valid cost. Trends use exactly 7 days because weekend traffic roughly halves. A service is flagged as getting worse only if it has both a relative and an absolute jump, so tiny services don't raise false alarms.
+
+Checked by hand. I checked the `search` alert against the raw rows. Daily error rate goes from 0.62% on Oct 20 (1,764 / 282,377) to 3.59% on Oct 30 (9,911 / 276,439). Weekly, it goes from 0.84% to 2.70%, which matches the alert. p95 leaves its normal range on Oct 21 (335 ms, up from about 250), which matches "started around Oct 21".
+
+Problems I found in the generated version and had fixed:
+- The "7d" preset showed no trend, because there was no prior week inside the range. Trends now look back past the start of the range.
+- Smoothed chart lines could overshoot the real values. I switched them to straight segments.
+- Weekend shading drew Saturday and Sunday as two overlapping bands. They are now one band.
+- On a 375 px phone screen, the table made the page scroll sideways. Fixed.
+- Auto-scaled sparklines made normal noise look like spikes. They now start at zero.
+- The date inputs were blank until you chose a range. They now show the real range.
+
+Where my review was thinner. I checked the data handling and metrics closely, with a test for each data problem and a hand check of the `search` numbers. I checked the React components and styling less. They are covered by 8 component tests and by clicking through the page in Chrome at desktop width and at 375 px. I did not test other browsers, use a screen reader or check colour contrast. There is no end-to-end browser test. The "getting worse" thresholds are tuned by eye on one month of data.
