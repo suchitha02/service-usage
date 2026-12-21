@@ -4,6 +4,8 @@
 
 The page an operations lead opens first: 30 days of usage for 8 services, cleaned, summarised, and pointing at whatever needs attention.
 
+**Live:** https://service-usage-ten.vercel.app
+
 ![Dashboard](docs/screenshot.png)
 
 ## Run it
@@ -16,11 +18,15 @@ npm start        # builds the client, then serves everything at http://localhost
 Needs Node 20+. `PORT=4000 npm start` changes the port.
 
 ```bash
-npm test             # 51 tests (Vitest + Supertest + Testing Library)
+npm test             # 56 tests (Vitest + Supertest + Testing Library)
 npm run typecheck    # strict TypeScript across server, client and tests
 npm run dev:server   # API with reload, in one terminal
 npm run dev:client   # Vite dev server with hot reload, in another (proxies /api to :3000)
 ```
+
+## Deploy
+
+It runs on Vercel. The built client is served as static files from `dist/client`, and `api/index.ts` exports the same Express app as a serverless function; `vercel.json` routes `/api/*` to it and bundles `data/` with it. The project is linked to this repo, so every push to `main` deploys to production and other branches get preview URLs. No environment variables are needed.
 
 ## Stack
 
@@ -61,7 +67,7 @@ The file has 241 rows. 239 are used. Nothing is changed silently: each case show
 - **"Getting worse" needs both a relative and an absolute jump** (errors +50% *and* +0.3 pp; p95 +30% *and* +50 ms), so a tiny service going from 0.1% to 0.2% doesn't raise an alarm. On this data only `search` is flagged and the other seven stay healthy; there are tests for both directions.
 - **"Started around"** is the first of two consecutive days more than 3 standard deviations above the first-14-days baseline. A one-day blip is ignored.
 - **Gaps stay gaps.** A missing day is `null` end to end and the chart does not connect across it.
-- **Bad input is a 400 with a reason**, not an empty 200 (unknown service, impossible date, `from` after `to`, repeated params).
+- **Bad input is a 400 with a reason**, not an empty 200 (unknown service, impossible date, `from` after `to`, a range that misses the data entirely, repeated params). A range that only partly overlaps the data is fine; the missing days are gaps.
 - **CSV cells that start with `=`, `+`, `-` or `@` are defused**, so a hostile service name can't run as a spreadsheet formula.
 
 ## API
@@ -80,6 +86,7 @@ shared/types.ts          API contract, imported by server and client
 server/src/clean.ts      validate + normalise + dedupe + report   (pure)
 server/src/metrics.ts    aggregates, trends, degradation, insights (pure)
 server/src/app.ts        Express routes + Zod validation
+api/index.ts             the same app as a Vercel serverless function (vercel.json routes /api/* to it)
 client/src/              React app, one component per section
 tests/                   clean, metrics, api, client components and helpers
 data/                    the provided dataset

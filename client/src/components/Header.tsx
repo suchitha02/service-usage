@@ -61,11 +61,11 @@ export function Header({ meta, filters, subtitle, copied, canExport, onChange, o
             </select>
           </label>
           <label>From
-            <input type="date" value={filters.from || meta.from || ''} min={meta.from ?? undefined} max={meta.to ?? undefined}
+            <input type="date" value={filters.from || meta.from || ''} min={meta.from ?? undefined} max={filters.to || meta.to || undefined}
               onChange={(e) => onChange({ from: e.target.value })} />
           </label>
           <label>To
-            <input type="date" value={filters.to || meta.to || ''} min={meta.from ?? undefined} max={meta.to ?? undefined}
+            <input type="date" value={filters.to || meta.to || ''} min={filters.from || meta.from || undefined} max={meta.to ?? undefined}
               onChange={(e) => onChange({ to: e.target.value })} />
           </label>
           <div className="presets" role="group" aria-label="Date presets">

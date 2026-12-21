@@ -37,6 +37,13 @@ export function createApp(clean: CleanResult, opts: { staticDir?: string } = {})
       return res.status(400).json({ error: message });
     }
     const { service, from, to } = parsed.data;
+    // A range that misses the data entirely is a mistake, not an empty selection. A range that
+    // only partly overlaps is fine: the missing days show as gaps.
+    const { from: dataFrom, to: dataTo } = clean.quality;
+    if (dataFrom && dataTo) {
+      if (from && from > dataTo) return res.status(400).json({ error: `from: ${from} is after the last day of data (${dataTo})` });
+      if (to && to < dataFrom) return res.status(400).json({ error: `to: ${to} is before the first day of data (${dataFrom})` });
+    }
     const filters: Filters = { from, to };
     if (service && service !== 'all') {
       const services = service.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);

@@ -43,10 +43,21 @@ describe('API', () => {
     expect(all.body.services).toHaveLength(8);
   });
 
+  it('a range that only partly overlaps the data is allowed, with the extra days left empty', async () => {
+    const res = await request(app).get('/api/dashboard?from=2026-10-28&to=2026-11-02');
+    expect(res.status).toBe(200);
+    expect(res.body.days).toBe(6);
+    expect(res.body.series.total.requests.slice(3)).toEqual([null, null, null]);
+  });
+
   it.each([
     ['unknown service', 'service=nope'],
     ['impossible date', 'from=2026-02-30'],
     ['from after to', 'from=2026-10-20&to=2026-10-10'],
+    ['from after the data ends', 'from=2026-10-31'],
+    ['to before the data starts', 'to=2026-09-30'],
+    ['range entirely after the data', 'from=2026-11-01&to=2026-11-05'],
+    ['range entirely before the data', 'from=2026-09-01&to=2026-09-05'],
     ['repeated param', 'service=a&service=b'],
   ])('returns 400 with a reason for %s', async (_name, query) => {
     const res = await request(app).get(`/api/dashboard?${query}`);
