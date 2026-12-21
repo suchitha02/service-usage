@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Dashboard, MetricKey, Meta, QualityReport } from '../../shared/types';
 import { getDashboard, getMeta, getQuality } from './api';
-import { Header } from './components/Header';
+import { addDays, Header } from './components/Header';
 import { Insights } from './components/Insights';
 import { Kpis } from './components/Kpis';
 import { QualityPanel } from './components/QualityPanel';
@@ -12,13 +12,7 @@ import { fmt, METRICS } from './format';
 import { visibleServices, type Sort, type SortKey } from './table';
 import { parseFilters, toQuery, type Filters } from './url';
 
-const PALETTE = ['#2456d6', '#e0791a', '#1b9e77', '#c4261d', '#8a4fd3', '#0f8ea8', '#b8860b', '#6b7280'];
-
-function addDays(date: string, n: number) {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+const PALETTE = ['#2563eb', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444', '#64748b'];
 
 export default function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -109,12 +103,12 @@ export default function App() {
 
         {data && (
           <>
+            <section aria-label="Key numbers" className="kpi-band"><Kpis kpis={data.kpis} series={data.series.total} /></section>
+
             <section aria-labelledby="h-attn">
-              <h2 id="h-attn">Needs attention</h2>
+              <h2 id="h-attn" className="section-title">Needs attention <span className="count">{data.insights.length}</span></h2>
               <Insights insights={data.insights} canJump={filters.service === 'all'} onShow={(s) => change({ service: s })} />
             </section>
-
-            <section aria-label="Key numbers"><Kpis kpis={data.kpis} /></section>
 
             <section className="card" aria-labelledby="h-trend">
               <div className="card-head">
@@ -138,11 +132,11 @@ export default function App() {
 
             <section className="card" aria-labelledby="h-svc">
               <div className="card-head">
-                <h2 id="h-svc">Services</h2>
+                <h2 id="h-svc">Services <span className="count">{rows.length}</span></h2>
                 <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search service or region" aria-label="Search services" />
               </div>
-              <ServicesTable rows={rows} selected={filters.service} sort={sort} onSort={toggleSort} onSelect={selectService} />
+              <ServicesTable rows={rows} selected={filters.service} sort={sort} onSort={toggleSort} onSelect={selectService} colorFor={colorFor} />
               <p className="note">
                 p95 is a request-weighted average of the daily p95 values (a true p95 can't be rebuilt from daily summaries).
                 Trend compares the last 7 days with the 7 before.
@@ -152,7 +146,7 @@ export default function App() {
         )}
 
         <section className="card" aria-labelledby="h-dq">
-          <div className="card-head"><h2 id="h-dq">Data quality</h2></div>
+          <div className="card-head"><h2 id="h-dq">Data quality</h2>{quality && <span className="dq-score">{quality.cleanCount} / {quality.rawCount} rows used</span>}</div>
           <QualityPanel quality={quality} />
         </section>
       </main>

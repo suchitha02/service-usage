@@ -9,6 +9,8 @@ interface Props {
   sort: Sort;
   onSort: (key: SortKey) => void;
   onSelect: (service: string) => void;
+  /** Same colour as the service's line in the chart, so the two are easy to match up. */
+  colorFor?: (service: string) => string;
 }
 
 function Trend({ change }: { change: number | null | undefined }) {
@@ -17,7 +19,7 @@ function Trend({ change }: { change: number | null | undefined }) {
   return <span className={cls}>{fmt.pct(change)}</span>;
 }
 
-export function ServicesTable({ rows, selected, sort, onSort, onSelect }: Props) {
+export function ServicesTable({ rows, selected, sort, onSort, onSelect, colorFor }: Props) {
   return (
     <div className="table-wrap">
       <table>
@@ -37,16 +39,17 @@ export function ServicesTable({ rows, selected, sort, onSort, onSelect }: Props)
             <tr><td colSpan={COLUMNS.length} className="empty">No services match.</td></tr>
           )}
           {rows.map((s) => (
-            <tr key={s.service} className={selected === s.service ? 'selected' : ''} onClick={() => onSelect(s.service)}>
+            <tr key={s.service} className={[selected === s.service ? 'selected' : '', `st-${s.status}`].join(' ').trim()} onClick={() => onSelect(s.service)}>
               <td>
+                {colorFor && <span className="swatch" style={{ background: colorFor(s.service) }} aria-hidden="true" />}
                 <button type="button" className="row-link" aria-pressed={selected === s.service}>{s.service}</button>{' '}
-                <span className="flat">{s.region}</span>
+                <span className="region">{s.region}</span>
               </td>
               <td><span className={`badge ${s.status}`}>{STATUS_LABEL[s.status]}</span></td>
               <td>{fmt.int(s.requests)}</td>
-              <td>{fmt.rate(s.errorRate)} <Spark values={s.series.errorRate} color="#c4261d" /></td>
+              <td>{fmt.rate(s.errorRate)} <Spark values={s.series.errorRate} color="#dc2626" /></td>
               <td><Trend change={s.trend?.change.errorRate} /></td>
-              <td>{fmt.ms(s.p95)} <Spark values={s.series.p95} color="#2456d6" /></td>
+              <td>{fmt.ms(s.p95)} <Spark values={s.series.p95} color="#7c3aed" /></td>
               <td><Trend change={s.trend?.change.p95} /></td>
               <td>{fmt.usd(s.cost)}</td>
               <td>{fmt.usd(s.costPer1k)}</td>
