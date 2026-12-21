@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import express, { type Express } from 'express';
 import { z } from 'zod';
 import type { Meta } from '../../shared/types';
-import { cleanRecords, type CleanResult } from './clean';
-import { isValidDate } from './dates';
-import { buildDashboard, type Filters } from './metrics';
+import { cleanRecords, type CleanResult } from './clean.js';
+import { isValidDate } from './dates.js';
+import { buildDashboard, type Filters } from './metrics.js';
 
 export function loadClean(file: string): CleanResult {
   return cleanRecords(JSON.parse(fs.readFileSync(file, 'utf8')));

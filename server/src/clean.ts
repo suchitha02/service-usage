@@ -2,7 +2,7 @@
 // Rule of thumb: never fix silently. Every change becomes an entry in `quality.issues`.
 
 import type { IssueAction, QualityIssue, QualityReport, UsageRecord } from '../../shared/types';
-import { dateRange, isValidDate } from './dates';
+import { dateRange, isValidDate } from './dates.js';
 
 const MAX_EXAMPLES = 5;
 type Example = Record<string, string | number | null>;

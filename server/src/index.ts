@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApp, loadClean } from './app';
+import { createApp, loadClean } from './app.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dataFile = process.env.DATA_FILE ?? path.join(root, 'data', 'service-usage.json');

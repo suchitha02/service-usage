@@ -1,8 +1,8 @@
 // Pure functions: cleaned records in, numbers and insights out. No I/O, easy to test.
 
 import type { Aggregate, Dashboard, Insight, QualityReport, Series, ServiceRow, Trend, UsageRecord } from '../../shared/types';
-import type { CleanResult } from './clean';
-import { addDays, dateRange } from './dates';
+import type { CleanResult } from './clean.js';
+import { addDays, dateRange } from './dates.js';
 
 export const TREND_DAYS = 7;
 
